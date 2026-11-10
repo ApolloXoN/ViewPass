@@ -1,26 +1,354 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Latin comes from next/font (preloaded). These two load only when a page
+   actually contains extended Latin or Cyrillic text. */
+@font-face {
+  font-family: "Overpass Ext";
+  src: url("./fonts/overpass-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Overpass Cyr";
+  src: url("./fonts/overpass-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* The look borrows from UAE road signs: saturated panels with a white inset
+   keyline, one clear typeface, and colour that carries the state of a viewing
+   (blue: scheduled, green: confirmed, amber: change pending, grey: off). */
+@theme {
+  --color-sand: #efe7d6;
+  --color-sand-line: #d9cdb3;
+  --color-paper: #fffdf8;
+  --color-navy: #12263f;
+  --color-slate: #4f5d70;
+  --color-sign: #0a5fb4;
+  --color-sign-deep: #084c91;
+  --color-go: #0b7a4b;
+  --color-go-deep: #086039;
+  --color-caution: #f2a900;
+  --color-stop: #c8102e;
+  --color-off: #5f6b7a;
+
+  --font-sans: var(--font-overpass), "Overpass Ext", "Overpass Cyr", system-ui, -apple-system, "Segoe UI",
+    "Noto Sans Arabic", "Geeza Pro", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-sand);
+  color: var(--color-navy);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.45;
+  min-height: 100dvh;
+  font-variant-numeric: lining-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ---------------------------------------------------------------- sign */
+
+.sign {
+  position: relative;
+  border-radius: 20px;
+  padding: 26px 24px 24px;
+  background: var(--color-sign);
+  color: #fff;
+  transition: background-color 0.4s ease;
+}
+.sign::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 2px solid currentColor;
+  border-radius: 15px;
+  pointer-events: none;
+  opacity: 0.95;
+}
+.sign[data-state="confirmed"] {
+  background: var(--color-go);
+}
+.sign[data-state="reschedule_requested"] {
+  background: var(--color-caution);
+  color: var(--color-navy);
+}
+.sign[data-state="cancelled"],
+.sign[data-state="no_show"] {
+  background: var(--color-off);
+}
+.sign[data-state="completed"] {
+  background: var(--color-navy);
+}
+.sign :focus-visible {
+  outline-color: currentColor;
+}
+.sign-rule {
+  height: 2px;
+  background: currentColor;
+  opacity: 0.9;
+  margin: 18px 0 16px;
+}
+.sign-time {
+  font-size: clamp(3.25rem, 17vw, 4.25rem);
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.sign[data-state="cancelled"] .sign-time {
+  text-decoration: line-through;
+  text-decoration-thickness: 4px;
+}
+
+/* Small signs: status of a viewing in the agent's lists. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 7px;
+  padding: 3px 9px 2px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: var(--color-sign);
+  color: #fff;
+}
+.chip[data-state="confirmed"] {
+  background: var(--color-go);
+}
+.chip[data-state="reschedule_requested"],
+.chip[data-state="late"] {
+  background: var(--color-caution);
+  color: var(--color-navy);
+}
+.chip[data-state="cancelled"] {
+  background: transparent;
+  color: var(--color-slate);
+  box-shadow: inset 0 0 0 1.5px var(--color-sand-line);
+}
+.chip[data-state="no_show"] {
+  background: transparent;
+  color: var(--color-stop);
+  box-shadow: inset 0 0 0 1.5px var(--color-stop);
+}
+.chip[data-state="completed"] {
+  background: var(--color-navy);
+}
+.chip[data-state="quiet"] {
+  background: transparent;
+  color: var(--color-slate);
+  box-shadow: inset 0 0 0 1.5px var(--color-sand-line);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 2px 20px 0;
+  border-radius: 13px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.05s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn[disabled],
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+.btn-go {
+  background: var(--color-go);
+  color: #fff;
+}
+.btn-go:hover {
+  background: var(--color-go-deep);
+}
+.btn-sign {
+  background: var(--color-sign);
+  color: #fff;
+}
+.btn-sign:hover {
+  background: var(--color-sign-deep);
+}
+.btn-line {
+  background: transparent;
+  color: var(--color-navy);
+  border-color: var(--color-navy);
+}
+.btn-line:hover {
+  background: rgb(18 38 63 / 0.06);
+}
+.btn-stop {
+  background: transparent;
+  color: var(--color-stop);
+  border-color: var(--color-stop);
+}
+.btn-stop:hover {
+  background: rgb(200 16 46 / 0.06);
+}
+.btn-small {
+  min-height: 42px;
+  padding: 2px 14px 0;
+  font-size: 15px;
+  border-radius: 11px;
+}
+.link {
+  color: var(--color-sign);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link:hover {
+  color: var(--color-sign-deep);
+}
+
+/* -------------------------------------------------------------- fields */
+
+.field-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.field-hint {
+  font-size: 14px;
+  color: var(--color-slate);
+  margin-top: 6px;
+}
+.field {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px 10px;
+  border-radius: 11px;
+  border: 2px solid var(--color-sand-line);
+  background: var(--color-paper);
+  color: var(--color-navy);
+  font: inherit;
+  font-size: 17px; /* 16px or more stops iPhones zooming in on focus */
+  line-height: 1.3;
+  appearance: none;
+}
+.field::placeholder {
+  color: #8a94a1;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-sign);
+  box-shadow: 0 0 0 3px rgb(10 95 180 / 0.18);
+}
+select.field {
+  padding-inline-end: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none'%3E%3Cpath d='M1 1.5l6 6 6-6' stroke='%2312263f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+[dir="rtl"] select.field {
+  background-position: left 14px center;
+}
+textarea.field {
+  min-height: 92px;
+  resize: vertical;
+}
+
+/* Tappable choices: saved properties, days, quick phrases. */
+.pick {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 2px 14px 0;
+  border-radius: 999px;
+  border: 2px solid var(--color-sand-line);
+  background: var(--color-paper);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pick:hover {
+  border-color: var(--color-navy);
+}
+.pick[aria-pressed="true"],
+.pick[data-on="true"] {
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+  color: #fff;
+}
+
+.notice {
+  border-radius: 12px;
+  padding: 12px 14px 10px;
+  font-size: 15px;
+  font-weight: 600;
+  background: rgb(200 16 46 / 0.08);
+  color: #8f0b20;
+  border: 2px solid rgb(200 16 46 / 0.35);
+}
+.notice[data-kind="good"] {
+  background: rgb(11 122 75 / 0.09);
+  color: var(--color-go-deep);
+  border-color: rgb(11 122 75 / 0.4);
+}
+
+/* The one moment of motion: the tick that lands when a viewing is confirmed. */
+@keyframes tick-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.tick-in {
+  animation: tick-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sign,
+  .btn {
+    transition: none;
+  }
+  .tick-in {
+    animation: none;
+  }
+}
+
+.skeleton {
+  border-radius: 14px;
+  background: rgb(18 38 63 / 0.08);
 }
