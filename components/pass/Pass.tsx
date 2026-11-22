@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Calendar, Chat, Phone } from '@/components/icons'
 import { APP_NAME, LANGS, type Lang } from '@/lib/config'
-import { dayKey, firstName, formatDayLong, formatMinutes, formatTime, initials } from '@/lib/format'
+import { firstName, formatDayLong, formatMinutes, formatTime, initials } from '@/lib/format'
 import { passWords } from '@/lib/i18n'
 import { clientMessage, googleCalendarUrl, telUrl, whatsappUrl } from '@/lib/links'
 import { googleMapsUrl, wazeUrl } from '@/lib/maps'
@@ -134,9 +134,13 @@ export function Pass({
       <section className="mt-9">
         <h2 className="mb-3 px-1 text-[21px] font-extrabold">{words.directions}</h2>
         {hasPin && (
-          <a href={googleMapsUrl(p)} target="_blank" rel="noopener noreferrer" aria-label={words.googleMaps} className="block">
-            <StaticMap lat={p.lat as number} lng={p.lng as number} credit={words.mapCredit} />
-          </a>
+          <StaticMap
+            lat={p.lat as number}
+            lng={p.lng as number}
+            credit={words.mapCredit}
+            href={googleMapsUrl(p)}
+            label={words.googleMaps}
+          />
         )}
         <div className="mt-3 grid grid-cols-2 gap-3">
           <a className="btn btn-sign" href={googleMapsUrl(p)} target="_blank" rel="noopener noreferrer">
@@ -272,7 +276,6 @@ export function Pass({
         <Link className="font-extrabold text-navy" href="/" prefetch={false}>
           {APP_NAME}
         </Link>
-        <span className="sr-only"> {dayKey(viewing.starts_at)}</span>
       </footer>
     </div>
   )

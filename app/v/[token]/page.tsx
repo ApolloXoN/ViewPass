@@ -32,11 +32,12 @@ export async function generateMetadata(props: PageProps<'/v/[token]'>): Promise<
     return { title: words.linkInactiveTitle, robots }
   }
   const title = `${words.viewing}: ${viewing.property.title}`
-  const description = `${formatDay(viewing.starts_at, lang)}, ${formatTime(viewing.starts_at, lang)}. ${[
-    words.directions,
-    words.parking,
-    words.meetAt,
-  ].join(', ')}.`
+  // "Tue 24 Nov, 4:00 PM, Dubai time. Directions, parking and where to meet."
+  const day = formatDay(viewing.starts_at, lang)
+  const time = formatTime(viewing.starts_at, lang)
+  const when =
+    lang === 'ar' ? `${day}، ${time} ${words.dubaiTime}` : lang === 'ru' ? `${day}, ${time} ${words.dubaiTime}` : `${day}, ${time}, ${words.dubaiTime}`
+  const description = `${when}. ${words.previewLine}`
   return {
     title: { absolute: title },
     description,

@@ -6,7 +6,7 @@ import { UserError } from '@/lib/api'
 import { isLang } from '@/lib/config'
 import { toInstant } from '@/lib/format'
 import { isMapLink, parseLatLng, resolvePin, type LatLng } from '@/lib/maps'
-import { normalizePhone } from '@/lib/phone'
+import { needsCountryCode, normalizePhone } from '@/lib/phone'
 import { agentRpc } from '@/lib/session'
 import type { Status } from '@/lib/types'
 
@@ -25,23 +25,33 @@ export async function saveViewing(_prev: ViewingFormState, formData: FormData): 
     return { error: 'Pick a date and time' }
   }
 
-  // The pin: use what the form already resolved, otherwise read it from the link now.
   const mapsUrl = text(formData, 'maps_url')
+  if (mapsUrl && !/^https?:\/\//i.test(mapsUrl) && !parseLatLng(mapsUrl)) {
+    return { error: 'The map link should start with https://. Paste it straight from Google Maps.' }
+  }
+
+  const clientPhone = normalizePhone(text(formData, 'client_phone'))
+  if (needsCountryCode(clientPhone)) {
+    return { error: "Add the client's WhatsApp number with the country code, like +44 7700 900123." }
+  }
+
+  // The pin: keep the one the form found, but only if it belongs to the link
+  // being saved (or came from the agent's location). A link changed while the
+  // form was still looking it up would otherwise keep the old pin.
+  const pinFor = text(formData, 'pin_for')
   let lat: number | null = Number.parseFloat(text(formData, 'lat'))
   let lng: number | null = Number.parseFloat(text(formData, 'lng'))
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+  const pinMatches = pinFor === 'device' || pinFor === mapsUrl
+  if (!pinMatches || !Number.isFinite(lat) || !Number.isFinite(lng)) {
     const found = mapsUrl ? await resolvePin(mapsUrl) : null
     lat = found?.lat ?? null
     lng = found?.lng ?? null
-  }
-  if (mapsUrl && !/^https?:\/\//i.test(mapsUrl) && !parseLatLng(mapsUrl)) {
-    return { error: 'The map link should start with https://. Paste it straight from Google Maps.' }
   }
 
   const lang = text(formData, 'lang')
   const payload = {
     client_name: text(formData, 'client_name'),
-    client_phone: normalizePhone(text(formData, 'client_phone')),
+    client_phone: clientPhone,
     client_type: text(formData, 'client_type') === 'tenant' ? 'tenant' : 'buyer',
     lang: isLang(lang) ? lang : 'en',
     starts_at: startsAt,

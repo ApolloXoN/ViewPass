@@ -7,7 +7,7 @@ import { ShareBlock } from '@/components/ShareBlock'
 import { Back, Chat } from '@/components/icons'
 import { firstName, formatDay, formatDayLong, formatMinutes, formatTime } from '@/lib/format'
 import { eventText, isOpen, RATING_LABEL, statusLabel } from '@/lib/labels'
-import { inviteMessage, newTimeMessage, reminderMessage, whatsappUrl } from '@/lib/links'
+import { cancelMessage, inviteMessage, newTimeMessage, reminderMessage, whatsappUrl } from '@/lib/links'
 import { appOrigin } from '@/lib/origin'
 import { prettyPhone } from '@/lib/phone'
 import { agentRpc } from '@/lib/session'
@@ -49,6 +49,7 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
   const end = new Date(start.getTime() + viewing.duration_min * 60_000)
   const open = isOpen(viewing.status)
   const upcoming = open && now < end
+  const started = now >= start
   const over = now > end
   const timeMoved = viewing.events.some((event) => event.type === 'time_changed')
 
@@ -65,6 +66,7 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
   const firstMessage =
     timeMoved && viewing.status === 'scheduled' ? newTimeMessage(messageInput, now) : inviteMessage(messageInput, now)
   const reminder = reminderMessage(messageInput, now)
+  const cancelledByMe = viewing.status === 'cancelled' && viewing.cancelled_by === 'agent'
 
   return (
     <>
@@ -133,6 +135,23 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
         </section>
       )}
 
+      {cancelledByMe && !over && (
+        <section className="mt-6">
+          <p className="text-[17px] font-semibold">
+            The link now shows the viewing as cancelled. Let {client} know so they don&apos;t come.
+          </p>
+          <a
+            className="btn btn-go mt-3 w-full"
+            href={whatsappUrl(viewing.client_phone, cancelMessage(messageInput, now))}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Chat />
+            {viewing.client_phone ? `Tell ${client} on WhatsApp` : 'Tell the client on WhatsApp'}
+          </a>
+        </section>
+      )}
+
       {viewing.status === 'cancelled' && viewing.cancelled_by === 'client' && viewing.cancel_reason && (
         <p className="mt-5 text-[17px] font-semibold break-words">
           {client}&apos;s reason: &ldquo;{viewing.cancel_reason}&rdquo;
@@ -184,7 +203,7 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
               </button>
             </form>
           )}
-          {open && (
+          {open && started && (
             <>
               <form action={setStatus.bind(null, viewing.id, 'completed')}>
                 <button type="submit" className="btn btn-line btn-small">

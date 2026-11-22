@@ -20,10 +20,21 @@ export function normalizePhone(raw: string): string {
   return digits
 }
 
-/** "+971 50 123 4567" for UAE numbers, "+447700900123" otherwise. */
+/**
+ * True when WhatsApp could not open this number: it still starts with 0 (a
+ * foreign number typed without its country code, like "07700 900123") or it
+ * is too short or too long to be a real number. Takes normalizePhone() output.
+ */
+export function needsCountryCode(digits: string): boolean {
+  return digits !== '' && (digits.startsWith('0') || digits.length < 8 || digits.length > 15)
+}
+
+/** "+971 50 123 4567" and "+971 4 123 4567" for UAE numbers, "+447700900123" otherwise. */
 export function prettyPhone(digits: string): string {
   if (!digits) return ''
-  const uae = digits.match(/^971(5\d)(\d{3})(\d{4})$/)
-  if (uae) return `+971 ${uae[1]} ${uae[2]} ${uae[3]}`
+  const mobile = digits.match(/^971(5\d)(\d{3})(\d{4})$/)
+  if (mobile) return `+971 ${mobile[1]} ${mobile[2]} ${mobile[3]}`
+  const landline = digits.match(/^971([2-9])(\d{3})(\d{4})$/)
+  if (landline) return `+971 ${landline[1]} ${landline[2]} ${landline[3]}`
   return `+${digits}`
 }

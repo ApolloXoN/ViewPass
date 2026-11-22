@@ -75,6 +75,8 @@ export type PassWords = {
   somethingWrong: string
   mapCredit: string
   viewing: string
+  /** Second line of the WhatsApp link preview. */
+  previewLine: string
 }
 
 const en: PassWords = {
@@ -141,8 +143,9 @@ const en: PassWords = {
   linkInactiveTitle: "This link isn't active",
   linkInactiveBody: 'The viewing may have been removed. Ask your agent for a new link.',
   somethingWrong: "That didn't go through. Check your connection and try again.",
-  mapCredit: 'Map data from OpenStreetMap',
+  mapCredit: '© OpenStreetMap contributors',
   viewing: 'Viewing',
+  previewLine: 'Directions, parking and where to meet.',
 }
 
 const ar: PassWords = {
@@ -209,8 +212,9 @@ const ar: PassWords = {
   linkInactiveTitle: 'هذا الرابط غير فعّال',
   linkInactiveBody: 'ربما حُذفت المعاينة. يرجى طلب رابط جديد من الوسيط العقاري.',
   somethingWrong: 'تعذّر إتمام العملية. يرجى التحقق من الاتصال والمحاولة مرة أخرى.',
-  mapCredit: 'بيانات الخريطة من OpenStreetMap',
+  mapCredit: '© مساهمو OpenStreetMap',
   viewing: 'معاينة',
+  previewLine: 'الاتجاهات والمواقف ونقطة اللقاء.',
 }
 
 const ru: PassWords = {
@@ -277,8 +281,9 @@ const ru: PassWords = {
   linkInactiveTitle: 'Ссылка неактивна',
   linkInactiveBody: 'Возможно, просмотр был удалён. Попросите у агента новую ссылку.',
   somethingWrong: 'Не получилось. Проверьте соединение и попробуйте ещё раз.',
-  mapCredit: 'Данные карты: OpenStreetMap',
+  mapCredit: '© участники OpenStreetMap',
   viewing: 'Просмотр',
+  previewLine: 'Маршрут, парковка и место встречи.',
 }
 
 const WORDS: Record<Lang, PassWords> = { en, ar, ru }

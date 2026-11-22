@@ -23,13 +23,18 @@ type MessageInput = {
   link: string
 }
 
+// The date is always written out: the client may read the message a day
+// later, when "tomorrow" would point at the wrong day.
 function when(input: MessageInput, now: Date): string {
   const words = passWords(input.lang)
-  const day = relativeDay(input.startsAt, now, words, input.lang)
+  const day = formatDay(input.startsAt, input.lang)
+  const relative = relativeDay(input.startsAt, now, words, input.lang)
+  const comma = input.lang === 'ar' ? '، ' : ', '
+  const dayText = relative === day ? day : `${relative}${comma}${day}`
   const time = formatTime(input.startsAt, input.lang)
-  if (input.lang === 'ar') return `${day} الساعة ${time}`
-  if (input.lang === 'ru') return `${day} в ${time}`
-  return `${day} at ${time}`
+  if (input.lang === 'ar') return `${dayText} الساعة ${time}`
+  if (input.lang === 'ru') return `${dayText} в ${time}`
+  return `${dayText} at ${time}`
 }
 
 /** The agent's first message to the client, in the client's language. */
@@ -97,6 +102,19 @@ export function newTimeMessage(input: MessageInput, now: Date): string {
     return `Здравствуйте, ${client}! Новое время просмотра: ${input.propertyTitle}, ${whenText}.\nПожалуйста, подтвердите по ссылке: ${input.link}`
   }
   return `Hi ${client}, the new time for your viewing: ${input.propertyTitle}, ${whenText}.\nPlease confirm here: ${input.link}`
+}
+
+/** The agent's message after cancelling the viewing. */
+export function cancelMessage(input: MessageInput, now: Date): string {
+  const client = firstName(input.clientName)
+  const whenText = when(input, now)
+  if (input.lang === 'ar') {
+    return `مرحباً ${client}، نعتذر، تم إلغاء موعد المعاينة: ${input.propertyTitle}، ${whenText}.\nيمكنك الرد هنا لنحدد موعداً آخر.`
+  }
+  if (input.lang === 'ru') {
+    return `Здравствуйте, ${client}! К сожалению, просмотр отменён: ${input.propertyTitle}, ${whenText}.\nОтветьте здесь, и мы подберём другое время.`
+  }
+  return `Hi ${client}, I'm sorry, your viewing is cancelled: ${input.propertyTitle}, ${whenText}.\nReply here and we'll find another time.`
 }
 
 export type ClientAction = 'confirm' | 'reschedule' | 'late' | 'arrived' | 'cancel' | 'general'
@@ -197,6 +215,29 @@ function icsText(value: string): string {
   return value.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1')
 }
 
+// Calendar files allow 75 bytes per line; longer lines continue on the next
+// line after a space (RFC 5545). Splits between characters, never inside one.
+function fold(line: string): string {
+  const encoder = new TextEncoder()
+  if (encoder.encode(line).length <= 75) return line
+  const parts: string[] = []
+  let current = ''
+  let size = 0
+  for (const char of line) {
+    const bytes = encoder.encode(char).length
+    const limit = parts.length === 0 ? 75 : 74 // continuation lines start with a space
+    if (size + bytes > limit) {
+      parts.push(current)
+      current = ''
+      size = 0
+    }
+    current += char
+    size += bytes
+  }
+  parts.push(current)
+  return parts.join('\r\n ')
+}
+
 /** A calendar file with alerts one day and one hour before. */
 export function icsFile(event: CalendarEvent, createdAt: Date): string {
   const start = new Date(event.startsAt)
@@ -228,5 +269,5 @@ export function icsFile(event: CalendarEvent, createdAt: Date): string {
     'END:VEVENT',
     'END:VCALENDAR',
   ]
-  return lines.join('\r\n') + '\r\n'
+  return lines.map(fold).join('\r\n') + '\r\n'
 }

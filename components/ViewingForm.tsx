@@ -22,6 +22,8 @@ export type ViewingValues = {
   maps_url: string
   lat: string
   lng: string
+  /** The link the pin was read from, or "device" when it came from the agent's location. */
+  pin_for: string
   listing_url: string
   meeting_point: string
   parking: string
@@ -111,6 +113,8 @@ export function ViewingForm({
   const [pinNote, setPinNote] = useState<PinNote>(initial.lat && initial.lng ? 'found' : 'none')
   const [, startLookup] = useTransition()
   const lastLooked = useRef(initial.maps_url)
+  // Decided once: opening or closing it later is up to the agent, not to what they type.
+  const [extrasOpen] = useState(() => Boolean(initial.listing_url || initial.note))
 
   const set = <K extends keyof ViewingValues>(key: K, value: ViewingValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }))
@@ -126,6 +130,7 @@ export function ViewingForm({
       maps_url: property.maps_url,
       lat: property.lat == null ? '' : String(property.lat),
       lng: property.lng == null ? '' : String(property.lng),
+      pin_for: property.maps_url,
       listing_url: property.listing_url,
       meeting_point: property.meeting_point,
       parking: property.parking,
@@ -141,20 +146,22 @@ export function ViewingForm({
     if (input === lastLooked.current) return
     lastLooked.current = input
     if (!input) {
-      setValues((current) => ({ ...current, lat: '', lng: '' }))
+      setValues((current) => ({ ...current, lat: '', lng: '', pin_for: '' }))
       setPinNote('none')
       return
     }
+    // The old pin belongs to the old link: drop it until the new one is read.
+    setValues((current) => ({ ...current, lat: '', lng: '', pin_for: '' }))
     setPinNote('looking')
     startLookup(async () => {
       try {
         const result = await findPin(input)
         if (lastLooked.current !== input) return
         if (result.pin) {
-          setValues((current) => ({ ...current, lat: String(result.pin!.lat), lng: String(result.pin!.lng) }))
+          setValues((current) => ({ ...current, lat: String(result.pin!.lat), lng: String(result.pin!.lng), pin_for: input }))
           setPinNote('found')
         } else {
-          setValues((current) => ({ ...current, lat: '', lng: '' }))
+          setValues((current) => ({ ...current, lat: '', lng: '', pin_for: '' }))
           setPinNote(result.isLink ? 'link-only' : 'not-a-link')
         }
       } catch {
@@ -175,6 +182,7 @@ export function ViewingForm({
           ...current,
           lat: position.coords.latitude.toFixed(6),
           lng: position.coords.longitude.toFixed(6),
+          pin_for: 'device',
         }))
         setPinNote('device')
       },
@@ -202,6 +210,7 @@ export function ViewingForm({
       <input type="hidden" name="property_id" value={values.property_id} />
       <input type="hidden" name="lat" value={values.lat} />
       <input type="hidden" name="lng" value={values.lng} />
+      <input type="hidden" name="pin_for" value={values.pin_for} />
       <input type="hidden" name="client_type" value={values.client_type} />
       <input type="hidden" name="lang" value={values.lang} />
 
@@ -262,7 +271,10 @@ export function ViewingForm({
               maxLength={40}
               placeholder="Apt 2304"
               value={values.unit}
-              onChange={(event) => set('unit', event.target.value)}
+              onChange={(event) => {
+                set('unit', event.target.value)
+                if (values.property_id && !editing) set('property_id', '')
+              }}
             />
           </div>
           <div>
@@ -335,7 +347,7 @@ export function ViewingForm({
           </p>
           {hasPin && (
             <div className="mt-3">
-              <StaticMap lat={lat} lng={lng} credit="Map data from OpenStreetMap" />
+              <StaticMap lat={lat} lng={lng} credit="© OpenStreetMap contributors" />
             </div>
           )}
         </div>
@@ -533,7 +545,7 @@ export function ViewingForm({
       </section>
 
       {/* ------------------------------------------------------------ extras */}
-      <details open={Boolean(values.listing_url || values.note)}>
+      <details open={extrasOpen}>
         <summary className="link cursor-pointer text-[17px]">Add a listing link or a note</summary>
         <div className="mt-4 grid grid-cols-1 gap-4">
           <div>

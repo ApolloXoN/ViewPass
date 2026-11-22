@@ -36,7 +36,7 @@ Three environment variables, set in Vercel (and in `.env.local` for local work).
 
 ## First-time setup
 
-1. Run `supabase/migrations/20261110000000_viewpass_init.sql` on the Supabase project.
+1. Run every file in `supabase/migrations/` on the Supabase project, oldest first (SQL editor, or `supabase db push`). Each file is safe to run again.
 2. Make a server key and register its hash:
 
    ```bash
@@ -61,8 +61,8 @@ Needs Node 20+ and Postgres 15+ (for the tests; no Supabase account needed).
 ```bash
 npm install
 bash tests/local/db.sh start      # throwaway Postgres on port 54329
-bash tests/local/db.sh reset      # apply the migration
-bash tests/local/db.sh test       # database tests
+bash tests/local/db.sh reset      # apply the migrations
+bash tests/local/db.sh test       # database tests (reset first each time)
 node tests/local/api.mjs &        # local stand-in for the Supabase API on port 54321
 npm run dev
 ```
@@ -96,10 +96,16 @@ BASE_URL=http://127.0.0.1:3000 SHOTS=/tmp/shots node tests/e2e.cjs   # needs Pla
 | `lib/config.ts` | Product name, time zone, default country code |
 | `supabase/migrations` | The whole database |
 
-## Known limits (v0.1)
+## Known limits (v0.2)
 
 - The agent is not pushed a notification when a client replies. The dashboard refreshes itself every 30 seconds, and the client is offered a ready-written WhatsApp message to the agent after each action.
 - No reminders are sent automatically. The agent sends one with a tap from the viewing.
 - No password reset yet. A forgotten password needs a manual reset in the database.
+- Dubai time only. Every pass, message and calendar entry is in UAE time; another market needs a time zone per agent first.
 - The map picture uses public OpenStreetMap tiles, which are fine for light use. Move to a paid tile source before real volume.
 - One viewing is one property. A client's viewings on the same day show together as a tour on each pass.
+
+## Hosting plans
+
+- **Vercel Hobby** is for personal or non-commercial use only (Vercel terms, section 4). Move the project to Pro before charging agents.
+- **Supabase Free** pauses a project after 7 days of low database activity. While paused, every pass shows a "didn't load" screen. Daily use keeps it awake; Pro removes the pause.

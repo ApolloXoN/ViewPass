@@ -73,6 +73,7 @@ set role anon;
 -- ------------------------------------------------------------ accounts
 select test.ok(public.vp_sign_up(:'key', '{"full_name":"","phone":"971501112222","password":"password1"}') ->> 'error' ilike '%name%', 'sign-up needs a name');
 select test.ok(public.vp_sign_up(:'key', '{"full_name":"Amira","phone":"123","password":"password1"}') ->> 'error' ilike '%WhatsApp%', 'sign-up needs a real number');
+select test.ok(public.vp_sign_up(:'key', '{"full_name":"Amira","phone":"07700900123","password":"password1"}') ->> 'error' ilike '%country code%', 'sign-up needs the country code (WhatsApp cannot open 0...)');
 select test.ok(public.vp_sign_up(:'key', '{"full_name":"Amira","phone":"971501112222","password":"short"}') ->> 'error' ilike '%8 characters%', 'sign-up needs a real password');
 
 select public.vp_sign_up(:'key',
@@ -119,6 +120,9 @@ set role anon;
 -- profile and password
 select test.throws(format($$select public.vp_save_profile(%L, %L, '{"full_name":"","phone":"971501112222"}')$$, :'key', :'sa'), '%Add your name%', 'profile needs a name');
 select test.throws(format($$select public.vp_save_profile(%L, %L, '{"full_name":"Amira","phone":"971502223333"}')$$, :'key', :'sa'), '%Another account%', 'cannot take another agent''s number');
+select test.throws(
+  format($$select public.vp_save_profile(%L, %L, '{"full_name":"Amira Haddad","phone":"0501112222"}')$$, :'key', :'sa'),
+  '%country code%', 'the profile number needs the country code');
 select test.ok(public.vp_save_profile(:'key', :'sa', '{"full_name":"Amira Haddad","phone":"971501112222","brokerage":"Haddad Homes","brn":"54321"}') ->> 'brokerage' = 'Haddad Homes', 'profile saves');
 select test.throws(format($$select public.vp_change_password(%L, %L, 'nope nope', 'brand new pass')$$, :'key', :'sa'), '%Current password%', 'password change needs the current password');
 select test.ok(public.vp_change_password(:'key', :'sa', 'correct horse', 'brand new pass'), 'password changes');
@@ -228,6 +232,36 @@ select test.ok(jsonb_array_length(public.vp_get_viewing(:'key', :'tok') -> 'sibl
 select test.ok(public.vp_update_viewing(:'key', :'sa', :'vid'::uuid, '{"note":"Updated note"}') ->> 'status' = 'scheduled', 'editing a note keeps the status');
 select test.ok(public.vp_update_viewing(:'key', :'sa', :'vid'::uuid, '{"property":{"title":"Burj Vista Tower 1","unit":"2304","parking":"Valet at the drop-off"}}') #>> '{property,parking}' = 'Valet at the drop-off', 'editing a viewing can update its property');
 select test.ok(public.vp_get_viewing(:'key', :'tok') #>> '{property,parking}' = 'Valet at the drop-off', 'the client link shows the corrected details');
+
+-- Changing the unit on one viewing must not rename the home behind the others.
+select test.ok(public.vp_update_viewing(:'key', :'sa', :'vid2'::uuid,
+  '{"property":{"title":"Burj Vista Tower 1","unit":"1805","area":"Downtown Dubai","parking":"Visitor parking P2"}}') #>> '{property,unit}' = '1805',
+  'a viewing can move to another unit');
+select test.ok(public.vp_viewing(:'key', :'sa', :'vid'::uuid) #>> '{property,unit}' = '2304', 'the other viewing of the old unit keeps its unit');
+select test.ok(public.vp_get_viewing(:'key', :'tok') #>> '{property,parking}' = 'Valet at the drop-off', 'and keeps its own details');
+select test.ok(public.vp_viewing(:'key', :'sa', :'vid2'::uuid) #>> '{property,parking}' = 'Visitor parking P2', 'the moved viewing has the new unit''s details');
+select test.ok(jsonb_array_length(public.vp_form_context(:'key', :'sa') -> 'properties') = 3, 'the new unit is saved as its own property');
+-- Moving back to the old unit reuses the saved property instead of making another.
+select test.ok((public.vp_update_viewing(:'key', :'sa', :'vid2'::uuid,
+  '{"property":{"title":"BURJ VISTA TOWER 1","unit":"2304"}}') #>> '{property,id}') = :'pid', 'moving back reuses the saved property');
+select test.ok(jsonb_array_length(public.vp_form_context(:'key', :'sa') -> 'properties') = 3, 'no duplicate property');
+-- Picking a saved property and then changing its unit, on a new viewing.
+select test.ok((public.vp_create_viewing(:'key', :'sa', format('{
+  "client_name": "Lina", "starts_at": "2030-01-07T11:00:00+04:00",
+  "property": {"id": "%s", "title": "Burj Vista Tower 1", "unit": "4401"}}', :'pid')::jsonb) ->> 'id') is not null,
+  'a new viewing can start from a saved property with another unit');
+select test.ok(public.vp_viewing(:'key', :'sa', :'vid'::uuid) #>> '{property,unit}' = '2304', 'the saved property keeps its unit');
+select test.ok(jsonb_array_length(public.vp_form_context(:'key', :'sa') -> 'properties') = 4, 'the other unit is saved separately');
+
+-- WhatsApp numbers need a country code; an empty number is fine.
+select test.throws(
+  format($$select public.vp_update_viewing(%L, %L, %L, '{"client_phone":"07700900123"}')$$, :'key', :'sa', :'vid'),
+  '%country code%', 'a client number without the country code is refused');
+select test.throws(
+  format($$select public.vp_create_viewing(%L, %L, '{"client_name":"Nadia","client_phone":"0123","starts_at":"2030-01-07T12:00:00+04:00","property":{"title":"Act One Act Two"}}')$$, :'key', :'sa'),
+  '%country code%', 'too-short client numbers are refused');
+select test.ok(public.vp_update_viewing(:'key', :'sa', :'vid'::uuid, '{"client_phone":""}') ->> 'client_phone' = '', 'the client number is optional');
+select test.ok(public.vp_update_viewing(:'key', :'sa', :'vid'::uuid, '{"client_phone":"+44 7700 900123"}') ->> 'client_phone' = '447700900123', 'a full international number is kept as digits');
 select test.ok(public.vp_set_status(:'key', :'sa', :'vid'::uuid, 'confirmed') ->> 'status' = 'confirmed', 'agent can mark confirmed');
 select test.throws(format($$select public.vp_set_status(%L, %L, %L, 'banana')$$, :'key', :'sa', :'vid'), '%Unknown status%', 'unknown statuses are rejected');
 
@@ -252,7 +286,7 @@ select test.ok(public.vp_viewing_action(:'key', :'tok3', 'confirm') ->> 'status'
 select test.ok(public.vp_viewing(:'key', :'sa', :'vid3'::uuid) ->> 'cancelled_by' = 'client', 'agent sees who cancelled');
 select test.ok(public.vp_set_status(:'key', :'sa', :'vid3'::uuid, 'scheduled') ->> 'cancelled_by' is null, 'agent can reopen');
 select test.ok(public.vp_archive_property(:'key', :'sa', :'pid'::uuid), 'agent archives a property');
-select test.ok(jsonb_array_length(public.vp_form_context(:'key', :'sa') -> 'properties') = 1, 'archived properties leave the list');
+select test.ok(jsonb_array_length(public.vp_form_context(:'key', :'sa') -> 'properties') = 3, 'archived properties leave the list');
 select test.ok(public.vp_get_viewing(:'key', :'tok') #>> '{property,title}' is not null, 'existing links keep working after archiving');
 select test.ok(public.vp_delete_viewing(:'key', :'sa', :'vid3'::uuid), 'agent deletes a viewing');
 select test.ok(public.vp_get_viewing(:'key', :'tok3') is null, 'a deleted viewing''s link is dead');

@@ -1,8 +1,23 @@
 import { mapTiles } from '@/lib/maps'
 
+const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright'
+
 // A map picture made of six OpenStreetMap tiles, shifted so the pin sits in
-// the centre of the frame. No map library and no API key.
-export function StaticMap({ lat, lng, credit }: { lat: number; lng: number; credit: string }) {
+// the centre of the frame. No map library and no API key. With `href`, a tap
+// on the map opens directions; the credit stays its own link on top.
+export function StaticMap({
+  lat,
+  lng,
+  credit,
+  href,
+  label,
+}: {
+  lat: number
+  lng: number
+  credit: string
+  href?: string
+  label?: string
+}) {
   const map = mapTiles(lat, lng)
   return (
     <div className="relative h-[176px] overflow-hidden rounded-[14px] border-2 border-navy bg-sand-line" dir="ltr">
@@ -36,7 +51,17 @@ export function StaticMap({ lat, lng, credit }: { lat: number; lng: number; cred
         <path d="M17 43S32 28.5 32 16.5a15 15 0 0 0-30 0C2 28.5 17 43 17 43Z" fill="#c8102e" stroke="#fff" strokeWidth="2.5" />
         <circle cx="17" cy="16.5" r="5.5" fill="#fff" />
       </svg>
-      <span className="absolute right-0 bottom-0 rounded-tl-md bg-paper/85 px-1.5 text-[11px] leading-5 text-navy">{credit}</span>
+      {href && (
+        <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="absolute inset-0 rounded-[12px]" />
+      )}
+      <a
+        href={OSM_COPYRIGHT}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="absolute right-0 bottom-0 z-10 rounded-tl-md bg-paper/85 px-1.5 text-[11px] leading-5 text-navy hover:underline"
+      >
+        {credit}
+      </a>
     </div>
   )
 }

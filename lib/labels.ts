@@ -1,4 +1,4 @@
-import { formatTime } from './format'
+import { formatDay, formatTime } from './format'
 import type { Rating, Status, Viewing, ViewingEvent } from './types'
 
 // The agent-side words for what state a viewing is in.
@@ -54,7 +54,7 @@ export function eventText(event: ViewingEvent, client: string): { text: string; 
       return { text: `${client} left feedback: ${label}`, detail: rest.join(': ') }
     }
     case 'time_changed':
-      return { text: `You changed the time to ${formatTime(event.detail)}` }
+      return { text: `You moved it to ${formatDay(event.detail)}, ${formatTime(event.detail)}` }
     case 'marked_confirmed':
       return { text: 'You marked it confirmed' }
     case 'reopened':

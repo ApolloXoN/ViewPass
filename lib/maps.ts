@@ -18,12 +18,21 @@ function validLatLng(lat: number, lng: number): LatLng | null {
   return { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) }
 }
 
+// A stray "%" in pasted text makes decodeURIComponent throw; read the text as it is then.
+function safeDecode(text: string): string {
+  try {
+    return decodeURIComponent(text)
+  } catch {
+    return text
+  }
+}
+
 /**
  * Reads a pin out of pasted text: a Google Maps or Apple Maps link, a
  * WhatsApp location link, or plain "25.1972, 55.2744".
  */
 export function parseLatLng(text: string): LatLng | null {
-  const input = decodeURIComponent((text ?? '').trim().replace(/\+/g, ' '))
+  const input = safeDecode((text ?? '').trim().replace(/\+/g, ' '))
   const patterns = [
     /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/, // the place's own pin in a Google Maps link
     /[?&](?:q|query|ll|sll|daddr|destination|center|loc)=(?:loc:)?\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/,

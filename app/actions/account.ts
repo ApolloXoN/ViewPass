@@ -4,12 +4,13 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { refresh } from 'next/cache'
 import { rpc, SignedOutError, UserError } from '@/lib/api'
-import { normalizePhone } from '@/lib/phone'
+import { needsCountryCode, normalizePhone } from '@/lib/phone'
 import { agentRpc, clearSession, getSession, setSession } from '@/lib/session'
 
 export type FormState = { error?: string; saved?: boolean; values?: Record<string, string> }
 
 const TRY_AGAIN = "That didn't go through. Check your connection and try again."
+const COUNTRY_CODE = 'Add your WhatsApp number with the country code, like +971 50 123 4567.'
 
 async function clientIp(): Promise<string> {
   const list = await headers()
@@ -28,10 +29,14 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     brokerage: text(formData, 'brokerage'),
     brn: text(formData, 'brn'),
   }
+  const phone = normalizePhone(values.phone)
+  if (needsCountryCode(phone)) {
+    return { error: COUNTRY_CODE, values }
+  }
   let result: { session?: string; error?: string }
   try {
     result = await rpc('vp_sign_up', {
-      p: { ...values, phone: normalizePhone(values.phone), password: text(formData, 'password') },
+      p: { ...values, phone, password: text(formData, 'password') },
       p_ip: await clientIp(),
     })
   } catch (error) {
@@ -82,8 +87,12 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
     brn: text(formData, 'brn'),
     email: text(formData, 'email'),
   }
+  const phone = normalizePhone(values.phone)
+  if (needsCountryCode(phone)) {
+    return { error: COUNTRY_CODE, values }
+  }
   try {
-    await agentRpc('vp_save_profile', { p: { ...values, phone: normalizePhone(values.phone) } })
+    await agentRpc('vp_save_profile', { p: { ...values, phone } })
   } catch (error) {
     if (error instanceof UserError) return { error: error.message, values }
     if (error instanceof SignedOutError) redirect('/session-expired')
