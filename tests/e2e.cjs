@@ -278,6 +278,7 @@ function quarter(date) {
   await agent.waitForURL('**/dashboard')
   await client.reload()
   ok(await seen(client.getByText("This link isn't active")), 'a deleted viewing switches the link off')
+  ok((await client.locator('meta[property="og:description"]').getAttribute('content')) === 'The viewing may have been removed. Ask your agent for a new link.', "a dead link's preview says so")
 
   // ------------------------------------------------- profile, sign out/in
   await agent.goto(BASE + '/profile')

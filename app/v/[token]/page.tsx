@@ -29,7 +29,8 @@ export async function generateMetadata(props: PageProps<'/v/[token]'>): Promise<
   const words = passWords(lang)
   const robots = { index: false, follow: false }
   if (!viewing) {
-    return { title: words.linkInactiveTitle, robots }
+    const description = words.linkInactiveBody
+    return { title: words.linkInactiveTitle, description, robots, openGraph: { description } }
   }
   const title = `${words.viewing}: ${viewing.property.title}`
   // "Tue 24 Nov, 4:00 PM, Dubai time. Directions, parking and where to meet."
