@@ -205,7 +205,7 @@ export function ViewingForm({
   const dayIsListed = days.some((day) => day.key === values.day)
 
   return (
-    <form action={action} className="grid grid-cols-1 gap-9">
+    <form action={action} className="grid grid-cols-1 gap-8 pt-6">
       <input type="hidden" name="id" value={values.id} />
       <input type="hidden" name="property_id" value={values.property_id} />
       <input type="hidden" name="lat" value={values.lat} />
@@ -222,7 +222,7 @@ export function ViewingForm({
 
       {/* ---------------------------------------------------------- property */}
       <section className="grid grid-cols-1 gap-4">
-        <h2 className="text-[21px] font-extrabold">Property</h2>
+        <h2 className="text-[21px] leading-tight font-extrabold tracking-[-0.01em]">Property</h2>
         {properties.length > 0 && !editing && (
           <div>
             <p className="field-label">Shown before</p>
@@ -354,8 +354,8 @@ export function ViewingForm({
       </section>
 
       {/* -------------------------------------------------------------- when */}
-      <section className="grid grid-cols-1 gap-4">
-        <h2 className="text-[21px] font-extrabold">When</h2>
+      <section className="grid grid-cols-1 gap-4 border-t border-line pt-7">
+        <h2 className="text-[21px] leading-tight font-extrabold tracking-[-0.01em]">When</h2>
         <div>
           <p className="field-label">Day</p>
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -371,7 +371,7 @@ export function ViewingForm({
               </button>
             ))}
           </div>
-          <label className="mt-3 block text-[15px] font-semibold text-slate" htmlFor="day">
+          <label className="mt-3 block text-[15px] font-medium text-slate" htmlFor="day">
             {dayIsListed ? 'Or another date' : 'Date'}
           </label>
           <input
@@ -420,8 +420,8 @@ export function ViewingForm({
       </section>
 
       {/* ------------------------------------------------------------ client */}
-      <section className="grid grid-cols-1 gap-4">
-        <h2 className="text-[21px] font-extrabold">Client</h2>
+      <section className="grid grid-cols-1 gap-4 border-t border-line pt-7">
+        <h2 className="text-[21px] leading-tight font-extrabold tracking-[-0.01em]">Client</h2>
         <div>
           <label className="field-label" htmlFor="client_name">
             Name
@@ -493,10 +493,10 @@ export function ViewingForm({
       </section>
 
       {/* -------------------------------------------------------- on arrival */}
-      <section className="grid grid-cols-1 gap-5">
+      <section className="grid grid-cols-1 gap-5 border-t border-line pt-7">
         <div>
-          <h2 className="text-[21px] font-extrabold">On arrival</h2>
-          <p className="mt-1 text-[15px] font-semibold text-slate">
+          <h2 className="text-[21px] leading-tight font-extrabold tracking-[-0.01em]">On arrival</h2>
+          <p className="mt-1 text-[15px] text-slate">
             What stops the &ldquo;where are you?&rdquo; calls. Saved with the property for next time.
           </p>
         </div>
@@ -539,13 +539,13 @@ export function ViewingForm({
           />
           <span>
             <span className="block text-[17px] font-bold">Ask them to bring Emirates ID or passport</span>
-            <span className="block text-[15px] font-semibold text-slate">For buildings where security registers visitors.</span>
+            <span className="block text-[15px] text-slate">For buildings where security registers visitors.</span>
           </span>
         </label>
       </section>
 
       {/* ------------------------------------------------------------ extras */}
-      <details open={extrasOpen}>
+      <details open={extrasOpen} className="border-t border-line pt-6">
         <summary className="link cursor-pointer text-[17px]">Add a listing link or a note</summary>
         <div className="mt-4 grid grid-cols-1 gap-4">
           <div>
@@ -589,7 +589,7 @@ export function ViewingForm({
         </p>
       )}
 
-      <div className="sticky bottom-0 -mx-4 flex items-center gap-4 border-t-2 border-sand-line bg-sand/95 px-4 py-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-4 flex items-center gap-4 border-t border-line bg-canvas/90 px-4 py-3 backdrop-blur">
         <button type="submit" className="btn btn-sign flex-1" disabled={pending}>
           {pending ? 'Saving' : editing ? 'Save changes' : 'Save and get the link'}
         </button>

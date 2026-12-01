@@ -56,7 +56,7 @@ export function Feedback({
         })
       }}
     >
-      <h2 className="text-[21px] font-extrabold">{words.feedbackTitle}</h2>
+      <h2 className="px-1 text-[21px] leading-tight font-extrabold tracking-[-0.01em]">{words.feedbackTitle}</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         {CHOICES.map((choice) => (
           <button

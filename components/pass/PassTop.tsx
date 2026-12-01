@@ -2,7 +2,7 @@
 
 import { useEffect, useOptimistic, useState, useTransition } from 'react'
 import { respond } from '@/app/v/[token]/actions'
-import { ArrowSign, Chat, Check } from '@/components/icons'
+import { ArrowSign, Chat, Check, Clock } from '@/components/icons'
 import type { Lang } from '@/lib/config'
 import { formatMinutes, relativeTime } from '@/lib/format'
 import { passWords } from '@/lib/i18n'
@@ -129,45 +129,58 @@ export function PassTop(props: PassTopProps) {
 
   return (
     <div>
-      <section className="sign" data-state={live.status} aria-live="polite">
-        {statusLine && (
-          <p className="mb-3 flex items-center gap-2 text-[17px] leading-tight font-bold">
-            {live.status === 'confirmed' && (
-              <span className="tick-in inline-flex">
-                <Check size={22} />
-              </span>
-            )}
-            {statusLine}
-          </p>
-        )}
-        <p className="text-[22px] leading-tight font-bold">{props.dayLabel}</p>
-        <p className="sign-time mt-1.5">{props.timeLabel}</p>
-        <p className="mt-2.5 text-[15px] font-semibold">{props.durationLabel}</p>
-        <div className="sign-rule" />
-        <div className="flex items-start gap-3">
-          <ArrowSign size={34} className="mt-0.5 shrink-0 rtl:-scale-x-100" />
-          <div className="min-w-0">
-            <h1 className="text-[26px] leading-[1.12] font-extrabold text-balance break-words">
-              <bdi>{props.title}</bdi>
-            </h1>
-            {props.placeLines.map((line) => (
-              <p key={line} className="mt-1 text-[17px] leading-snug font-semibold break-words">
-                {/* Agents type these in any language; keep each line in its own reading direction. */}
-                <bdi>{line}</bdi>
-              </p>
-            ))}
+      <section
+        className="sign"
+        data-state={live.status}
+        data-fresh={done?.action === 'confirm' ? 'true' : undefined}
+        aria-live="polite"
+      >
+        <div className="sign-top">
+          {statusLine && (
+            <p className="relative z-[1] mb-3.5 flex items-center gap-2.5 text-[17px] leading-tight font-bold">
+              {live.status === 'confirmed' && (
+                <span className="stamp tick-in">
+                  <Check size={16} strokeWidth={3.6} />
+                </span>
+              )}
+              {statusLine}
+            </p>
+          )}
+          <p className="relative z-[1] text-[21px] leading-tight font-bold">{props.dayLabel}</p>
+          <p className="sign-time mt-2">{props.timeLabel}</p>
+          <p className="relative z-[1] mt-3 text-[15px] font-semibold opacity-90">{props.durationLabel}</p>
+        </div>
+        <div className="sign-stub">
+          <div className="flex items-start gap-3.5">
+            <span className="sign-mark">
+              <ArrowSign size={26} className="rtl:-scale-x-100" />
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-[24px] leading-[1.14] font-extrabold text-balance break-words">
+                <bdi>{props.title}</bdi>
+              </h1>
+              {props.placeLines.map((line) => (
+                <p key={line} className="mt-1 text-[16px] leading-snug font-medium break-words text-slate first-of-type:font-semibold first-of-type:text-navy">
+                  {/* Agents type these in any language; keep each line in its own reading direction. */}
+                  <bdi>{line}</bdi>
+                </p>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
       {(countdown || live.lateMinutes) && (
-        <p className="mt-4 px-1 text-[17px] font-bold" suppressHydrationWarning>
-          {countdown}
-          {live.lateMinutes && live.status === 'confirmed' && !live.arrived ? (
-            <span className="block font-semibold text-slate">
-              {words.lateSaved(formatMinutes(live.lateMinutes, lang, 'short'))}
-            </span>
-          ) : null}
+        <p className="mt-5 flex items-start gap-2 px-1 text-[17px] font-bold" suppressHydrationWarning>
+          {countdown && <Clock size={20} className="mt-[1px] shrink-0 text-slate" />}
+          <span suppressHydrationWarning>
+            {countdown}
+            {live.lateMinutes && live.status === 'confirmed' && !live.arrived ? (
+              <span className="block font-medium text-slate">
+                {words.lateSaved(formatMinutes(live.lateMinutes, lang, 'short'))}
+              </span>
+            ) : null}
+          </span>
         </p>
       )}
 
@@ -184,7 +197,7 @@ export function PassTop(props: PassTopProps) {
             {done.action === 'late' && words.lateSaved(formatMinutes(done.minutes ?? 0, lang, 'short'))}
             {done.action === 'arrived' && words.arrivedSaved}
             {done.action === 'cancel' && words.cancelledByYou}{' '}
-            <span className="font-semibold">{words.sendNow(agent)}</span>
+            <span className="font-medium">{words.sendNow(agent)}</span>
           </p>
           <a
             className="btn btn-go mt-3 w-full"
@@ -210,7 +223,7 @@ export function PassTop(props: PassTopProps) {
       {open && !ended && mode === 'idle' && (
         <div className="mt-4 grid gap-3">
           {canConfirm && live.status === 'scheduled' && !done && (
-            <p className="px-1 text-[15px] font-semibold text-slate">{words.pleaseConfirm(agent)}</p>
+            <p className="px-1 text-[15px] font-medium text-slate">{words.pleaseConfirm(agent)}</p>
           )}
           {canConfirm && (
             <button type="button" className="btn btn-go w-full" disabled={pending} onClick={() => run({ action: 'confirm' })}>

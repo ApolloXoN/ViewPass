@@ -138,6 +138,79 @@ export function Locate(props: IconProps) {
   )
 }
 
+/** A parking sign. */
+export function Parking(props: IconProps) {
+  return (
+    <Base {...props}>
+      <rect x="4" y="4" width="16" height="16" rx="3.5" />
+      <path d="M10 16.5v-9h2.8a2.7 2.7 0 0 1 0 5.4H10" />
+    </Base>
+  )
+}
+
+export function Key(props: IconProps) {
+  return (
+    <Base {...props}>
+      <circle cx="8" cy="15.5" r="3.5" />
+      <path d="m10.6 13 8.4-8.4M16 7.5l2.5 2.5M13.4 10.2l1.9 1.9" />
+    </Base>
+  )
+}
+
+export function IdCard(props: IconProps) {
+  return (
+    <Base {...props}>
+      <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+      <circle cx="8.6" cy="10.8" r="1.7" />
+      <path d="M6 15.2c.5-1.1 1.4-1.7 2.6-1.7s2.1.6 2.6 1.7M14.2 10.2h3.8M14.2 13.7h3.8" />
+    </Base>
+  )
+}
+
+/** Directions: the arrowhead map apps use. */
+export function Navigate(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="m20 4-6.8 16-2.3-6.9L4 10.8 20 4Z" />
+    </Base>
+  )
+}
+
+export function Pencil(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="m4 20 1-4.2L16.6 4.2a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.2 19 4 20Z" />
+      <path d="m14.5 6.5 3 3" />
+    </Base>
+  )
+}
+
+export function Bell(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15l1.5-2Z" />
+      <path d="M10 21h4" />
+    </Base>
+  )
+}
+
+export function Chevron(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />
+    </Base>
+  )
+}
+
+export function Note(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-6.5L8 20.5v-4H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5Z" />
+      <path d="M8 9h8M8 12.5h5" />
+    </Base>
+  )
+}
+
 /** The ViewPass mark: a small sign with the "this way" arrow. */
 export function Mark({ size = 28 }: { size?: number }) {
   return (

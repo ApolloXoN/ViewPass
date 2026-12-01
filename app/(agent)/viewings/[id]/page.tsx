@@ -3,8 +3,9 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { deleteViewing, setStatus } from '@/app/actions/viewings'
 import { AutoRefresh } from '@/components/AutoRefresh'
+import { PageHead } from '@/components/PageHead'
 import { ShareBlock } from '@/components/ShareBlock'
-import { Back, Chat } from '@/components/icons'
+import { Back, Bell, Chat, Check, Chevron, Pencil, Plus } from '@/components/icons'
 import { firstName, formatDay, formatDayLong, formatMinutes, formatTime } from '@/lib/format'
 import { eventText, isOpen, RATING_LABEL, statusLabel } from '@/lib/labels'
 import { cancelMessage, inviteMessage, newTimeMessage, reminderMessage, whatsappUrl } from '@/lib/links'
@@ -14,6 +15,9 @@ import { agentRpc } from '@/lib/session'
 import type { ViewingDetail } from '@/lib/types'
 
 export const metadata: Metadata = { title: 'Viewing' }
+
+const HEADING = 'mb-3 px-1 text-[21px] leading-tight font-extrabold tracking-[-0.01em]'
+const NEXT_ROW = 'flex items-center gap-3 px-4 py-3.5 text-[16px] font-bold hover:bg-canvas'
 
 export default function Page(props: PageProps<'/viewings/[id]'>) {
   return (
@@ -71,30 +75,26 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
   return (
     <>
       <AutoRefresh />
-      <Link href="/dashboard" className="mt-2 inline-flex items-center gap-1 text-[15px] font-bold text-slate hover:text-navy">
-        <Back size={18} />
-        Viewings
-      </Link>
-
-      {(created === '1' || saved === '1') && (
-        <p className="notice mt-4" data-kind="good" role="status">
-          {created === '1' ? `The link is ready. Send it to ${client}.` : 'Saved. The client link is up to date.'}
-        </p>
-      )}
-
-      <header className="mt-4">
-        <p className="text-[17px] font-bold">
+      <PageHead>
+        <Link
+          href="/dashboard"
+          className="-ms-1 inline-flex items-center gap-1 rounded-md py-1 pe-2 text-[15px] font-bold text-white/75 hover:text-white"
+        >
+          <Back size={18} />
+          Viewings
+        </Link>
+        <p className="mt-3 text-[17px] font-bold">
           {formatDayLong(viewing.starts_at)}, {formatTime(viewing.starts_at)}
-          <span className="font-semibold text-slate"> for {formatMinutes(viewing.duration_min, 'en', 'short')}</span>
+          <span className="font-medium text-white/70"> for {formatMinutes(viewing.duration_min, 'en', 'short')}</span>
         </p>
-        <h1 className="mt-1 text-[30px] leading-[1.12] font-extrabold tracking-tight break-words">
+        <h1 className="mt-1 text-[28px] leading-[1.12] font-extrabold tracking-[-0.02em] break-words">
           {[p.title, p.unit].filter(Boolean).join(', ')}
         </h1>
-        <p className="mt-1 text-[17px] font-semibold text-slate">
+        <p className="mt-1.5 text-[16px] text-white/75">
           {viewing.client_name}, {viewing.client_type}
           {viewing.client_phone && `, ${prettyPhone(viewing.client_phone)}`}
         </p>
-        <p className="mt-3 flex flex-wrap gap-1.5">
+        <p className="mt-3.5 flex flex-wrap gap-1.5">
           <span className="chip" data-state={viewing.status}>
             {statusLabel(viewing)}
           </span>
@@ -114,16 +114,22 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
               : 'Not opened yet'}
           </span>
         </p>
-      </header>
+      </PageHead>
+
+      {(created === '1' || saved === '1') && (
+        <p className="notice mt-5" data-kind="good" role="status">
+          {created === '1' ? `The link is ready. Send it to ${client}.` : 'Saved. The client link is up to date.'}
+        </p>
+      )}
 
       {viewing.status === 'reschedule_requested' && (
-        <section className="mt-6 rounded-2xl bg-caution px-4 py-4 text-navy">
+        <section className="mt-5 rounded-2xl border-[1.5px] border-caution bg-caution-soft px-4 py-4">
           <h2 className="text-[17px] font-extrabold">{client} asked for another time</h2>
           {viewing.reschedule_note && (
             <p className="mt-1 text-[17px] font-semibold break-words">&ldquo;{viewing.reschedule_note}&rdquo;</p>
           )}
-          <div className="mt-3 flex flex-wrap gap-3">
-            <Link href={`/viewings/${viewing.id}/edit`} className="btn btn-small bg-navy text-white">
+          <div className="mt-3.5 flex flex-wrap gap-3">
+            <Link href={`/viewings/${viewing.id}/edit`} className="btn btn-night btn-small">
               Change the time
             </Link>
             <form action={setStatus.bind(null, viewing.id, 'confirmed')}>
@@ -137,7 +143,7 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
 
       {cancelledByMe && !over && (
         <section className="mt-6">
-          <p className="text-[17px] font-semibold">
+          <p className="text-[17px]">
             The link now shows the viewing as cancelled. Let {client} know so they don&apos;t come.
           </p>
           <a
@@ -159,7 +165,7 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
       )}
 
       {viewing.feedback_rating && (
-        <section className="mt-6 rounded-2xl border-2 border-navy px-4 py-4">
+        <section className="mt-5 rounded-2xl border border-line bg-surface px-4 py-4">
           <h2 className="text-[17px] font-extrabold">
             {client}&apos;s feedback: {RATING_LABEL[viewing.feedback_rating]}
           </h2>
@@ -171,7 +177,7 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
 
       {viewing.status !== 'cancelled' && !over && (
         <section className="mt-8">
-          <h2 className="mb-3 text-[21px] font-extrabold">Send the link</h2>
+          <h2 className={HEADING}>Send the link</h2>
           <ShareBlock
             link={link}
             message={firstMessage}
@@ -183,22 +189,24 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
       )}
 
       <section className="mt-9">
-        <h2 className="mb-3 text-[21px] font-extrabold">What next</h2>
-        <div className="flex flex-wrap gap-3">
+        <h2 className={HEADING}>What next</h2>
+        <div className="flex flex-wrap gap-2.5">
           {upcoming && (
             <a className="btn btn-line btn-small" href={whatsappUrl(viewing.client_phone, reminder)} target="_blank" rel="noopener noreferrer">
-              <Chat size={18} />
+              <Bell size={18} />
               Send a reminder
             </a>
           )}
           {viewing.status !== 'cancelled' && (
             <Link href={`/viewings/${viewing.id}/edit`} className="btn btn-line btn-small">
+              <Pencil size={17} />
               Edit
             </Link>
           )}
           {viewing.status === 'scheduled' && upcoming && (
             <form action={setStatus.bind(null, viewing.id, 'confirmed')}>
               <button type="submit" className="btn btn-line btn-small">
+                <Check size={17} />
                 Mark confirmed
               </button>
             </form>
@@ -207,6 +215,7 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
             <>
               <form action={setStatus.bind(null, viewing.id, 'completed')}>
                 <button type="submit" className="btn btn-line btn-small">
+                  <Check size={17} />
                   Mark done
                 </button>
               </form>
@@ -225,39 +234,39 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
             </form>
           )}
         </div>
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
-          <Link className="link" href={`/viewings/new?from=${viewing.id}&keep=client`}>
-            Next home for {client}
+        <div className="panel mt-4">
+          <Link className={NEXT_ROW} href={`/viewings/new?from=${viewing.id}&keep=client`}>
+            <Plus size={18} className="shrink-0 text-sign" />
+            <span className="min-w-0 flex-1">Next home for {client}</span>
+            <Chevron size={18} className="shrink-0 text-line-strong" />
           </Link>
-          <Link className="link" href={`/viewings/new?from=${viewing.id}&keep=property`}>
-            This home, another client
+          <Link className={NEXT_ROW} href={`/viewings/new?from=${viewing.id}&keep=property`}>
+            <Plus size={18} className="shrink-0 text-sign" />
+            <span className="min-w-0 flex-1">This home, another client</span>
+            <Chevron size={18} className="shrink-0 text-line-strong" />
           </Link>
         </div>
       </section>
 
       <section className="mt-9">
-        <h2 className="mb-1 text-[21px] font-extrabold">Activity</h2>
-        <ol className="border-t-2 border-sand-line">
+        <h2 className={HEADING}>Activity</h2>
+        <ol className="timeline px-1">
           {[...viewing.events].reverse().map((event, index) => {
             const line = eventText(event, client)
             return (
-              <li key={index} className="grid grid-cols-[112px_1fr] gap-3 border-b-2 border-sand-line px-1 py-2.5">
-                <span className="text-[14px] font-semibold text-slate tabular-nums">
-                  {formatDay(event.created_at)}
-                  <br />
-                  {formatTime(event.created_at)}
-                </span>
-                <span className="text-[16px] font-semibold break-words">
-                  {line.text}
-                  {line.detail && <span className="block font-medium text-slate">&ldquo;{line.detail}&rdquo;</span>}
-                </span>
+              <li key={index}>
+                <p className="text-[16px] leading-snug font-semibold break-words">{line.text}</p>
+                {line.detail && <p className="mt-0.5 text-[15px] break-words text-slate">&ldquo;{line.detail}&rdquo;</p>}
+                <p className="mt-0.5 text-[13px] text-slate tabular-nums">
+                  {formatDay(event.created_at)}, {formatTime(event.created_at)}
+                </p>
               </li>
             )
           })}
         </ol>
       </section>
 
-      <section className="mt-9 flex flex-wrap items-start gap-x-6 gap-y-3">
+      <section className="mt-6 flex flex-wrap items-start gap-x-6 gap-y-3 border-t border-line pt-6">
         {open && (
           <form action={setStatus.bind(null, viewing.id, 'cancelled')}>
             <button type="submit" className="btn btn-stop btn-small">
@@ -268,7 +277,7 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
         <details>
           <summary className="link cursor-pointer py-2.5 text-[15px] !text-stop">Delete</summary>
           <form action={deleteViewing.bind(null, viewing.id)} className="mt-2">
-            <p className="max-w-[40ch] text-[15px] font-semibold text-slate">
+            <p className="max-w-[40ch] text-[15px] text-slate">
               Deleting removes the viewing and switches off the client&apos;s link. This can&apos;t be undone.
             </p>
             <button type="submit" className="btn btn-stop btn-small mt-2">
@@ -283,14 +292,19 @@ async function ViewingPage({ params, searchParams }: Pick<PageProps<'/viewings/[
 
 function DetailSkeleton() {
   return (
-    <div className="mt-6" aria-hidden="true">
-      <div className="skeleton h-5 w-52" />
-      <div className="skeleton mt-3 h-10 w-80 max-w-full" />
-      <div className="skeleton mt-3 h-5 w-64" />
-      <div className="skeleton mt-10 h-[52px]" />
+    <div aria-hidden="true">
+      <PageHead>
+        <div className="skeleton mt-1 h-5 w-24" />
+        <div className="skeleton mt-4 h-5 w-52" />
+        <div className="skeleton mt-2.5 h-9 w-80 max-w-full" />
+        <div className="skeleton mt-3 h-5 w-64 max-w-full" />
+        <div className="skeleton mt-4 h-6 w-40" />
+      </PageHead>
+      <div className="skeleton mt-9 h-7 w-36" />
+      <div className="skeleton mt-3 h-[52px]" />
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <div className="skeleton h-[42px]" />
-        <div className="skeleton h-[42px]" />
+        <div className="skeleton h-[44px]" />
+        <div className="skeleton h-[44px]" />
       </div>
     </div>
   )

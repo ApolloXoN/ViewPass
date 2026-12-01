@@ -49,8 +49,10 @@ export default function PassError({ error, retry }: { error: unknown; retry: () 
   return (
     <main lang={lang} dir={words.dir} className="mx-auto w-full max-w-[460px] px-4 pt-10 pb-10">
       <section className="sign" data-state="cancelled" role="alert">
-        <h1 className="text-[24px] leading-tight font-extrabold">{words.title}</h1>
-        <p className="mt-2 text-[17px] font-semibold">{words.body}</p>
+        <div className="sign-top sign-solo">
+          <h1 className="relative z-[1] text-[24px] leading-tight font-extrabold">{words.title}</h1>
+          <p className="relative z-[1] mt-2 text-[17px] font-medium">{words.body}</p>
+        </div>
       </section>
       <button type="button" className="btn btn-sign mt-5 w-full" onClick={() => retry()}>
         {words.retry}

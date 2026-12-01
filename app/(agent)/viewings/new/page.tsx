@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import { PageHead } from '@/components/PageHead'
 import { ViewingForm } from '@/components/ViewingForm'
 import { blankViewing, copiedViewing, nextSevenDays } from '@/lib/form-defaults'
 import { agentRpc } from '@/lib/session'
@@ -10,7 +11,9 @@ export const metadata: Metadata = { title: 'New viewing' }
 export default function Page(props: PageProps<'/viewings/new'>) {
   return (
     <>
-      <h1 className="mt-4 mb-7 text-[34px] leading-tight font-extrabold tracking-tight">New viewing</h1>
+      <PageHead>
+        <h1 className="mt-2 text-[32px] leading-tight font-extrabold tracking-[-0.02em]">New viewing</h1>
+      </PageHead>
       <Suspense fallback={<FormSkeleton />}>
         <NewViewing searchParams={props.searchParams} />
       </Suspense>
@@ -41,7 +44,7 @@ async function NewViewing({ searchParams }: Pick<PageProps<'/viewings/new'>, 'se
 
 export function FormSkeleton() {
   return (
-    <div className="grid gap-4" aria-hidden="true">
+    <div className="grid gap-4 pt-6" aria-hidden="true">
       <div className="skeleton h-7 w-32" />
       <div className="skeleton h-[52px]" />
       <div className="skeleton h-[52px]" />

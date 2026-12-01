@@ -6,7 +6,7 @@ import { APP_NAME } from '@/lib/config'
 import { formatDayLong, formatTime } from '@/lib/format'
 import type { PublicViewing } from '@/lib/types'
 
-// The picture WhatsApp shows next to the link: the sign, with the time and place.
+// The picture WhatsApp shows next to the link: the pass, with the time and place.
 
 export const alt = 'Viewing time and place'
 export const size = { width: 1200, height: 630 }
@@ -22,10 +22,11 @@ export default async function Image({ params }: { params: Promise<{ token: strin
     : null
 
   const active = viewing && viewing.status !== 'cancelled'
+  const state = active || !viewing ? '#0a5fb4' : '#5f6b7a'
   const day = viewing ? formatDayLong(viewing.starts_at, 'en') : APP_NAME
   const time = viewing ? formatTime(viewing.starts_at, 'en') : ''
-  const title = viewing ? viewing.property.title : 'One link for every property viewing'
-  const sub = viewing ? [viewing.property.unit, viewing.property.area].filter(Boolean).join(', ') : ''
+  const title = clip(viewing ? viewing.property.title : 'One link for every property viewing', 38)
+  const sub = clip(viewing ? [viewing.property.unit, viewing.property.area].filter(Boolean).join(', ') : '', 46)
 
   return new ImageResponse(
     (
@@ -34,18 +35,21 @@ export default async function Image({ params }: { params: Promise<{ token: strin
           width: '100%',
           height: '100%',
           display: 'flex',
-          background: '#efe7d6',
-          padding: 28,
+          background: '#f3f6fa',
+          padding: '34px 40px',
           fontFamily: 'Overpass',
         }}
       >
+        {/* The ticket: a coloured half with the time, a white half with the place. */}
         <div
           style={{
             flex: 1,
             display: 'flex',
-            borderRadius: 44,
-            background: active || !viewing ? '#0a5fb4' : '#5f6b7a',
-            padding: 14,
+            flexDirection: 'column',
+            position: 'relative',
+            borderRadius: 46,
+            overflow: 'hidden',
+            boxShadow: '0 22px 40px -22px rgba(14, 33, 56, 0.45)',
           }}
         >
           <div
@@ -53,45 +57,59 @@ export default async function Image({ params }: { params: Promise<{ token: strin
               flex: 1,
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'space-between',
-              border: '5px solid #ffffff',
-              borderRadius: 32,
-              padding: '38px 48px 40px',
+              justifyContent: 'center',
+              position: 'relative',
+              background: state,
               color: '#ffffff',
+              padding: '0 60px 6px',
             }}
           >
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ display: 'flex', fontSize: 50, fontWeight: 600 }}>{day}</div>
-              {time ? (
-                <div style={{ display: 'flex', fontSize: 196, fontWeight: 800, letterSpacing: -6, lineHeight: 1, marginTop: 6 }}>
-                  {time}
-                </div>
-              ) : null}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ display: 'flex', height: 5, background: '#ffffff', marginBottom: 26 }} />
-              <div style={{ display: 'flex', alignItems: 'flex-start' }}>
-                <svg width="76" height="76" viewBox="0 0 24 24" style={{ marginRight: 22, marginTop: 2 }}>
-                  <path
-                    d="M6 18 18 6M8.5 6H18v9.5"
-                    fill="none"
-                    stroke="#ffffff"
-                    strokeWidth="2.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-                  <div style={{ display: 'flex', fontSize: 64, fontWeight: 800, lineHeight: 1.1 }}>
-                    {title.length > 44 ? `${title.slice(0, 43)}…` : title}
-                  </div>
-                  {sub ? (
-                    <div style={{ display: 'flex', fontSize: 40, fontWeight: 600, marginTop: 6 }}>
-                      {sub.length > 52 ? `${sub.slice(0, 51)}…` : sub}
-                    </div>
-                  ) : null}
-                </div>
+            <div style={{ display: 'flex', fontSize: 48, fontWeight: 600 }}>{day}</div>
+            {time ? (
+              <div style={{ display: 'flex', fontSize: 190, fontWeight: 800, letterSpacing: -6, lineHeight: 1, marginTop: 8 }}>
+                {time}
               </div>
+            ) : null}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              background: '#ffffff',
+              color: '#0e2138',
+              padding: '34px 60px 36px',
+              borderTop: '5px dashed #c2cddb',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 96,
+                height: 96,
+                borderRadius: 24,
+                background: state,
+                marginRight: 30,
+                flexShrink: 0,
+              }}
+            >
+              <svg width="58" height="58" viewBox="0 0 24 24">
+                <path
+                  d="M6 18 18 6M8.5 6H18v9.5"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+              <div style={{ display: 'flex', fontSize: title.length > 26 ? 46 : 60, fontWeight: 800, lineHeight: 1.1 }}>{title}</div>
+              {sub ? (
+                <div style={{ display: 'flex', fontSize: 36, fontWeight: 600, color: '#55647a', marginTop: 6 }}>{sub}</div>
+              ) : null}
             </div>
           </div>
         </div>
@@ -105,4 +123,8 @@ export default async function Image({ params }: { params: Promise<{ token: strin
       ],
     },
   )
+}
+
+function clip(text: string, max: number) {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text
 }

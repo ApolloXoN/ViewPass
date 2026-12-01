@@ -52,7 +52,7 @@ export function SignInForm({ expired }: { expired: boolean }) {
       <button type="submit" className="btn btn-sign w-full" disabled={pending}>
         {pending ? 'Signing in' : 'Sign in'}
       </button>
-      <p className="text-[15px] font-semibold text-slate">
+      <p className="text-[15px] text-slate">
         New here?{' '}
         <Link className="link" href="/sign-up">
           Create an account
@@ -150,7 +150,7 @@ export function SignUpForm() {
       <button type="submit" className="btn btn-sign w-full" disabled={pending}>
         {pending ? 'Creating your account' : 'Create account'}
       </button>
-      <p className="text-[15px] font-semibold text-slate">
+      <p className="text-[15px] text-slate">
         Already have an account?{' '}
         <Link className="link" href="/sign-in">
           Sign in

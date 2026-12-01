@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Calendar, Chat, Phone } from '@/components/icons'
+import type { ComponentType } from 'react'
+import { Calendar, Chat, IdCard, Key, Navigate, Note, Parking, Phone, Pin } from '@/components/icons'
 import { APP_NAME, LANGS, type Lang } from '@/lib/config'
 import { firstName, formatDayLong, formatMinutes, formatTime, initials } from '@/lib/format'
 import { passWords } from '@/lib/i18n'
@@ -15,6 +16,8 @@ import { StaticMap } from './StaticMap'
 // need, in the order they need it: when, where, what to do, who to call.
 
 const SHORT_LANG: Record<Lang, string> = { en: 'EN', ar: 'عربي', ru: 'RU' }
+
+const HEADING = 'mb-3 px-1 text-[21px] leading-tight font-extrabold tracking-[-0.01em]'
 
 export function calendarEvent(viewing: PublicViewing, lang: Lang, link: string) {
   const words = passWords(lang)
@@ -66,25 +69,26 @@ export function Pass({
     { token: viewing.token, title: p.title, unit: p.unit, starts_at: viewing.starts_at, status: viewing.status },
   ].sort((a, b) => a.starts_at.localeCompare(b.starts_at))
   const rows = [
-    p.meeting_point && { label: words.meetAt, value: p.meeting_point },
-    p.parking && { label: words.parking, value: p.parking },
-    p.access_notes && { label: words.access, value: p.access_notes },
-    p.bring_id && { label: words.bring, value: words.bringId },
-  ].filter(Boolean) as { label: string; value: string }[]
+    p.meeting_point && { label: words.meetAt, value: p.meeting_point, Icon: Pin },
+    p.parking && { label: words.parking, value: p.parking, Icon: Parking },
+    p.access_notes && { label: words.access, value: p.access_notes, Icon: Key },
+    p.bring_id && { label: words.bring, value: words.bringId, Icon: IdCard },
+  ].filter(Boolean) as { label: string; value: string; Icon: ComponentType<{ size?: number; className?: string }> }[]
+  const agentLine = [agent.brokerage, agent.brn && `BRN ${agent.brn}`].filter(Boolean).join(', ')
 
   return (
     <div lang={lang} dir={words.dir} className="mx-auto w-full max-w-[460px] px-4 pt-4 pb-10">
       <header className="mb-4 flex items-center justify-between gap-3 px-1">
-        <p className="text-[15px] leading-snug font-semibold text-slate">{words.greeting(viewing.client_first_name)}</p>
+        <p className="text-[15px] leading-snug font-medium text-slate">{words.greeting(viewing.client_first_name)}</p>
         {!demo && (
-          <nav className="flex shrink-0 gap-1" aria-label="Language">
+          <nav className="flex shrink-0 rounded-[10px] border border-line bg-surface p-[3px]" aria-label="Language">
             {LANGS.map((code) => (
               <a
                 key={code}
                 href={`/v/${viewing.token}?lang=${code}`}
                 lang={code}
                 aria-current={code === lang ? 'true' : undefined}
-                className={`rounded-md px-2 py-1 text-[13px] font-bold ${
+                className={`rounded-[7px] px-2.5 py-1 text-[13px] leading-5 font-bold ${
                   code === lang ? 'bg-navy text-white' : 'text-slate hover:text-navy'
                 }`}
                 style={{ fontFamily: 'system-ui, sans-serif' }}
@@ -120,7 +124,7 @@ export function Pass({
       />
 
       {showFeedback && (
-        <section className="mt-8">
+        <section className="mt-9">
           <Feedback
             token={viewing.token}
             lang={lang}
@@ -131,8 +135,8 @@ export function Pass({
         </section>
       )}
 
-      <section className="mt-9">
-        <h2 className="mb-3 px-1 text-[21px] font-extrabold">{words.directions}</h2>
+      <section className="mt-10">
+        <h2 className={HEADING}>{words.directions}</h2>
         {hasPin && (
           <StaticMap
             lat={p.lat as number}
@@ -144,6 +148,7 @@ export function Pass({
         )}
         <div className="mt-3 grid grid-cols-2 gap-3">
           <a className="btn btn-sign" href={googleMapsUrl(p)} target="_blank" rel="noopener noreferrer">
+            <Navigate size={18} />
             {words.googleMaps}
           </a>
           <a className="btn btn-line" href={wazeUrl(p)} target="_blank" rel="noopener noreferrer">
@@ -151,11 +156,14 @@ export function Pass({
           </a>
         </div>
         {rows.length > 0 && (
-          <dl className="mt-5 border-t-2 border-sand-line">
+          <dl className="mt-5 border-t border-line">
             {rows.map((row) => (
-              <div key={row.label} className="grid grid-cols-[104px_1fr] gap-3 border-b-2 border-sand-line px-1 py-3">
-                <dt className="text-[15px] font-bold text-slate">{row.label}</dt>
-                <dd className="text-[17px] leading-snug font-semibold break-words whitespace-pre-line">
+              <div key={row.label} className="relative border-b border-line py-3.5 ps-11 pe-1">
+                <dt className="text-[14px] leading-snug font-bold text-slate">
+                  <row.Icon size={22} className="absolute start-1.5 top-[17px] text-sign" />
+                  {row.label}
+                </dt>
+                <dd className="mt-0.5 text-[17px] leading-snug font-semibold break-words whitespace-pre-line">
                   <bdi>{row.value}</bdi>
                 </dd>
               </div>
@@ -165,19 +173,20 @@ export function Pass({
       </section>
 
       {viewing.note && (
-        <section className="mt-7 px-1">
-          <h2 className="text-[15px] font-bold text-slate">{words.noteFromAgent(agentFirst)}</h2>
-          <p className="mt-1 text-[17px] leading-snug font-semibold break-words whitespace-pre-line">
+        <section className="relative mt-6 rounded-2xl bg-sign-soft py-3.5 ps-12 pe-4">
+          <Note size={22} className="absolute start-3.5 top-[17px] text-sign" />
+          <h2 className="text-[14px] leading-snug font-bold text-sign-deep">{words.noteFromAgent(agentFirst)}</h2>
+          <p className="mt-0.5 text-[17px] leading-snug font-semibold break-words whitespace-pre-line">
             <bdi>{viewing.note}</bdi>
           </p>
         </section>
       )}
 
-      <section className="mt-9">
-        <h2 className="mb-3 px-1 text-[21px] font-extrabold">{words.yourAgent}</h2>
-        <div className="flex items-center gap-3 px-1">
+      <section className="mt-10">
+        <h2 className={HEADING}>{words.yourAgent}</h2>
+        <div className="flex items-center gap-3.5 px-1">
           <span
-            className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-navy text-[19px] font-extrabold text-white"
+            className="flex size-[54px] shrink-0 items-center justify-center rounded-full bg-navy text-[19px] font-extrabold text-white"
             aria-hidden="true"
           >
             {initials(agent.name)}
@@ -186,9 +195,11 @@ export function Pass({
             <p className="text-[19px] leading-tight font-extrabold break-words">
               <bdi>{agent.name}</bdi>
             </p>
-            <p className="text-[15px] font-semibold text-slate">
-              <bdi>{[agent.brokerage, agent.brn && `BRN ${agent.brn}`].filter(Boolean).join(', ')}</bdi>
-            </p>
+            {agentLine && (
+              <p className="mt-0.5 text-[15px] font-medium text-slate">
+                <bdi>{agentLine}</bdi>
+              </p>
+            )}
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3">
@@ -213,14 +224,15 @@ export function Pass({
       </section>
 
       {tour.length > 1 && (
-        <section className="mt-9">
-          <h2 className="mb-2 px-1 text-[21px] font-extrabold">{words.tourTitle}</h2>
-          <ol className="border-t-2 border-sand-line">
+        <section className="mt-10">
+          <h2 className={HEADING}>{words.tourTitle}</h2>
+          <ol className="panel">
             {tour.map((stop) => {
               const current = stop.token === viewing.token
               const body = (
                 <>
-                  <span className="w-[86px] shrink-0 text-[17px] font-extrabold tabular-nums">
+                  {current && <span className="rail" data-state={stop.status} />}
+                  <span className="w-[84px] shrink-0 text-[17px] font-extrabold tabular-nums">
                     {formatTime(stop.starts_at, lang)}
                   </span>
                   <span className="min-w-0 flex-1 text-[17px] leading-snug font-semibold break-words">
@@ -230,13 +242,13 @@ export function Pass({
                 </>
               )
               return (
-                <li key={stop.token} className="border-b-2 border-sand-line">
+                <li key={stop.token}>
                   {current || demo ? (
-                    <div className="flex items-baseline gap-3 px-1 py-3" aria-current={current ? 'true' : undefined}>
+                    <div className="relative flex items-baseline gap-3 px-4 py-3.5" aria-current={current ? 'true' : undefined}>
                       {body}
                     </div>
                   ) : (
-                    <a className="flex items-baseline gap-3 px-1 py-3 hover:bg-navy/5" href={`/v/${stop.token}?lang=${lang}`}>
+                    <a className="relative flex items-baseline gap-3 px-4 py-3.5 hover:bg-canvas" href={`/v/${stop.token}?lang=${lang}`}>
                       {body}
                     </a>
                   )}
@@ -271,7 +283,7 @@ export function Pass({
         )}
       </section>
 
-      <footer className="mt-10 px-1 text-[13px] font-semibold text-slate" dir="ltr">
+      <footer className="mt-10 border-t border-line px-1 pt-5 text-[13px] font-medium text-slate" dir="ltr">
         <span dir={words.dir}>{words.sentWith}</span>{' '}
         <Link className="font-extrabold text-navy" href="/" prefetch={false}>
           {APP_NAME}
@@ -286,8 +298,10 @@ export function PassInactive({ lang }: { lang: Lang }) {
   return (
     <div lang={lang} dir={words.dir} className="mx-auto w-full max-w-[460px] px-4 pt-10 pb-10">
       <section className="sign" data-state="cancelled">
-        <h1 className="text-[26px] leading-tight font-extrabold">{words.linkInactiveTitle}</h1>
-        <p className="mt-2 text-[17px] font-semibold">{words.linkInactiveBody}</p>
+        <div className="sign-top sign-solo">
+          <h1 className="relative z-[1] text-[26px] leading-tight font-extrabold">{words.linkInactiveTitle}</h1>
+          <p className="relative z-[1] mt-2 text-[17px] font-medium">{words.linkInactiveBody}</p>
+        </div>
       </section>
     </div>
   )
@@ -297,13 +311,13 @@ export function PassSkeleton() {
   return (
     <div className="mx-auto w-full max-w-[460px] px-4 pt-4 pb-10" aria-hidden="true">
       <div className="skeleton mb-4 h-5 w-2/3" />
-      <div className="skeleton h-[292px] !rounded-[20px]" />
-      <div className="skeleton mt-4 h-[52px]" />
+      <div className="skeleton h-[318px] !rounded-[22px]" />
+      <div className="skeleton mt-5 h-[52px]" />
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <div className="skeleton h-[42px]" />
-        <div className="skeleton h-[42px]" />
+        <div className="skeleton h-[44px]" />
+        <div className="skeleton h-[44px]" />
       </div>
-      <div className="skeleton mt-9 h-[176px]" />
+      <div className="skeleton mt-10 h-[188px] !rounded-[16px]" />
     </div>
   )
 }

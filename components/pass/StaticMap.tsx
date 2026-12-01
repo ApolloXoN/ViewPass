@@ -20,7 +20,7 @@ export function StaticMap({
 }) {
   const map = mapTiles(lat, lng)
   return (
-    <div className="relative h-[176px] overflow-hidden rounded-[14px] border-2 border-navy bg-sand-line" dir="ltr">
+    <div className="relative h-[188px] overflow-hidden rounded-[16px] border border-line-strong bg-line" dir="ltr">
       <div
         className="absolute top-1/2 left-1/2"
         style={{ width: map.width, height: map.height, transform: `translate(${-map.pinX}px, ${-map.pinY}px)` }}
@@ -42,7 +42,7 @@ export function StaticMap({
         ))}
       </div>
       <svg
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full drop-shadow-[0_2px_2px_rgb(18_38_63/0.35)]"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full drop-shadow-[0_2px_2px_rgb(14_33_56/0.35)]"
         width="34"
         height="44"
         viewBox="0 0 34 44"
@@ -52,13 +52,13 @@ export function StaticMap({
         <circle cx="17" cy="16.5" r="5.5" fill="#fff" />
       </svg>
       {href && (
-        <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="absolute inset-0 rounded-[12px]" />
+        <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="absolute inset-0 rounded-[15px]" />
       )}
       <a
         href={OSM_COPYRIGHT}
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute right-0 bottom-0 z-10 rounded-tl-md bg-paper/85 px-1.5 text-[11px] leading-5 text-navy hover:underline"
+        className="absolute right-0 bottom-0 z-10 rounded-tl-lg bg-surface/90 px-2 text-[11px] leading-[22px] font-medium text-navy hover:underline"
       >
         {credit}
       </a>

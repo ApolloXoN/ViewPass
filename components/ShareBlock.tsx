@@ -64,8 +64,8 @@ export function ShareBlock({
         )}
       </div>
       <details className="mt-4">
-        <summary className="link cursor-pointer text-[15px]">See the message</summary>
-        <p className="mt-2 rounded-xl border-2 border-sand-line bg-paper px-3.5 py-3 text-[15px] leading-snug font-medium break-words whitespace-pre-line" dir="auto">
+        <summary className="link cursor-pointer px-1 text-[15px]">See the message</summary>
+        <p className="mt-2 rounded-2xl border border-line bg-surface px-4 py-3.5 text-[15px] leading-snug break-words whitespace-pre-line" dir="auto">
           {message}
         </p>
         <p className="field-hint">You can edit it in WhatsApp before sending.</p>

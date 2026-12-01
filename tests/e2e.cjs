@@ -36,6 +36,7 @@ async function shot(page, name, options = {}) {
   ok(fits, `"${name}" fits a phone screen without sideways scrolling`)
   if (!SHOTS) return
   step += 1
+  await page.waitForTimeout(700) // let the pass finish changing colour
   await page.screenshot({ path: path.join(SHOTS, `${String(step).padStart(2, '0')}-${name}.png`), fullPage: true, ...options })
 }
 

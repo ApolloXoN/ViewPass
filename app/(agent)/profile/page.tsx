@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { signOut } from '@/app/actions/account'
+import { PageHead } from '@/components/PageHead'
 import { PasswordForm, ProfileForm } from '@/components/ProfileForms'
 import { agentRpc } from '@/lib/session'
 import type { Agent } from '@/lib/types'
@@ -10,16 +11,20 @@ export const metadata: Metadata = { title: 'Profile' }
 export default function Page() {
   return (
     <>
-      <h1 className="mt-4 text-[34px] leading-tight font-extrabold tracking-tight">Profile</h1>
-      <p className="mt-1 mb-7 text-[17px] font-semibold text-slate">What clients see about you on every pass.</p>
-      <Suspense fallback={<div className="skeleton h-[420px]" aria-hidden="true" />}>
-        <Profile />
-      </Suspense>
-      <section className="mt-12 border-t-2 border-sand-line pt-8">
-        <h2 className="mb-5 text-[21px] font-extrabold">Password</h2>
+      <PageHead>
+        <h1 className="mt-2 text-[32px] leading-tight font-extrabold tracking-[-0.02em]">Profile</h1>
+        <p className="mt-1.5 text-[16px] text-white/75">What clients see about you on every pass.</p>
+      </PageHead>
+      <div className="pt-6">
+        <Suspense fallback={<div className="skeleton h-[420px]" aria-hidden="true" />}>
+          <Profile />
+        </Suspense>
+      </div>
+      <section className="mt-10 border-t border-line pt-7">
+        <h2 className="mb-5 text-[21px] leading-tight font-extrabold tracking-[-0.01em]">Password</h2>
         <PasswordForm />
       </section>
-      <form action={signOut} className="mt-12 border-t-2 border-sand-line pt-8">
+      <form action={signOut} className="mt-10 border-t border-line pt-7">
         <button type="submit" className="btn btn-line btn-small">
           Sign out
         </button>

@@ -1,19 +1,18 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Suspense } from 'react'
 import { SignInForm } from '@/components/AuthForms'
-import { Brand } from '@/components/Brand'
+import { AuthShell } from '@/components/AuthShell'
 
 export const metadata: Metadata = { title: 'Sign in' }
+export const viewport: Viewport = { themeColor: '#0e2138' }
 
 export default function Page(props: PageProps<'/sign-in'>) {
   return (
-    <main className="mx-auto w-full max-w-[440px] px-5 pt-8 pb-16">
-      <Brand />
-      <h1 className="mt-10 mb-6 text-[34px] leading-tight font-extrabold tracking-tight">Sign in</h1>
+    <AuthShell title="Sign in">
       <Suspense fallback={<SignInForm expired={false} />}>
         <SignInWithNotice searchParams={props.searchParams} />
       </Suspense>
-    </main>
+    </AuthShell>
   )
 }
 
